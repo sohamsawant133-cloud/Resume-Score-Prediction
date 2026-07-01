@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Score Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+        /* Custom scrollbar for dark theme if needed */
+        input[type="number"]::-webkit-inner-spin-button, 
+        input[type="number"]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="flex h-screen bg-gray-100 font-sans antialiased">
+
+    <!-- Left Sidebar (Dark Theme) -->
+    <div class="w-80 bg-[#2b2b2b] text-white flex flex-col shadow-2xl z-10 h-full">
+        <div class="p-8 flex flex-col h-full">
+            <h1 class="text-2xl font-bold mb-10 text-center leading-tight">Resume Score<br>Prediction</h1>
+
+            <form method="POST" action="/" class="flex-grow space-y-6">
+                <!-- Certificate Input -->
+                <div class="flex flex-col items-center">
+                    <label class="text-sm font-medium mb-2">Certificate</label>
+                    <input type="number" step="any" name="certificate" id="certificate" value="{{ c_val }}" required
+                           class="w-full bg-[#3a3a3a] border border-gray-600 text-white rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500 text-left">
+                </div>
+
+                <!-- Experience Input -->
+                <div class="flex flex-col items-center">
+                    <label class="text-sm font-medium mb-2">Experience</label>
+                    <input type="number" step="any" name="experience" id="experience" value="{{ e_val }}" required
+                           class="w-full bg-[#3a3a3a] border border-gray-600 text-white rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500 text-left">
+                </div>
+
+                <!-- Prediction Output -->
+                {% if prediction %}
+                <div class="mt-12 text-center">
+                    <p class="text-lg font-bold text-[#86efac]">Predicted Score</p>
+                    <p class="text-2xl font-bold text-[#86efac] mt-1">{{ "%.2f"|format(prediction) }}</p>
+                </div>
+                {% else %}
+                <div class="mt-12 text-center invisible">
+                    <p class="text-lg font-bold text-[#86efac]">Predicted Score</p>
+                    <p class="text-2xl font-bold text-[#86efac] mt-1">0.00</p>
+                </div>
+                {% endif %}
+
+                <!-- Spacer to push button down if needed, but we can just use margin -->
+                <div class="pt-8">
+                    <button type="submit" class="w-full bg-[#2563eb] hover:bg-blue-600 text-white font-medium py-2 rounded transition duration-200 shadow">
+                        Predict Score
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Content Area (White Theme for Graph) -->
+    <div class="flex-1 bg-white flex flex-col h-full relative">
+        <div class="absolute top-8 left-0 right-0 text-center z-10 pointer-events-none">
+            <h2 class="text-lg font-medium text-gray-800">Resume Score Prediction</h2>
+        </div>
+        <div class="flex-1 w-full h-full p-4">
+            <div id="graph" class="w-full h-full"></div>
+        </div>
+    </div>
+
+    <script id="graph-data" type="application/json">
+        {{ graphJSON | safe }}
+    </script>
+    <script>
+        var graphJson = document.getElementById('graph-data').textContent;
+        var graphData = JSON.parse(graphJson);
+        
+        // Ensure the plot takes full height of container
+        var layout = graphData.layout;
+        layout.autosize = true;
+        layout.margin = {l: 0, r: 0, b: 0, t: 0};
+        
+        Plotly.newPlot('graph', graphData.data, layout, {responsive: true, displayModeBar: false});
+    </script>
+</body>
+</html>
